@@ -28,10 +28,12 @@ const COLECCIONES = [
   'camisetas_pedidos_cambios',
   'amistosos',
   'amistosos_pagos',
+  'caja_movimientos',
+  'caja_ajustes',
 ];
 
 // Secciones que se pueden dar a cada administrador, y qué secciones permiten escribir en cada colección.
-const PERMISOS = ['pagos', 'ligas', 'amistosos', 'jugadores', 'camisetas'];
+const PERMISOS = ['pagos', 'caja', 'ligas', 'amistosos', 'jugadores', 'camisetas'];
 const PERMISO_DE = {
   arbitraje_cambios: ['pagos', 'ligas'],
   ligas_inscripciones: ['pagos', 'ligas'],
@@ -46,6 +48,8 @@ const PERMISO_DE = {
   camisetas_pedidos_cambios: ['camisetas'],
   amistosos: ['amistosos'],
   amistosos_pagos: ['pagos', 'amistosos'],
+  caja_movimientos: ['caja'],
+  caja_ajustes: ['caja'],
 };
 
 // Administrador principal: entra con este usuario y la contraseña CLAVE_EDITOR (variable de Vercel).

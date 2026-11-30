@@ -113,6 +113,7 @@ img { max-width: 100%; }
 
 /* Permisos por sección: cada control de edición lleva data-perm y solo se ve si el perfil tiene ese permiso */
 .tb:not(.puede-pagos) [data-perm~="pagos"],
+.tb:not(.puede-caja) [data-perm~="caja"],
 .tb:not(.puede-ligas) [data-perm~="ligas"],
 .tb:not(.puede-amistosos) [data-perm~="amistosos"],
 .tb:not(.puede-jugadores) [data-perm~="jugadores"],

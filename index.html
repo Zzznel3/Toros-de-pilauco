@@ -168,6 +168,24 @@
 .tb-tile-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 .tb-tile-foot { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
 .tb-tile-foot b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+/* Caja del equipo */
+.tb-tile.is-neutro .tb-tile-num { color: var(--color-fg); }
+.tb-caja-total { border-color: color-mix(in srgb, var(--color-fg) 28%, var(--color-border-line)); }
+.tb-caja-tiles .tb-tile-foot .tb-link { font-size: inherit; }
+.tb-caja-cat { display: block; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tb-table td.tb-caja-monto { white-space: nowrap; font-weight: var(--cds-font-weight-medium); }
+.tb-table td.tb-caja-monto.is-ok { color: var(--color-ok); }
+.tb-table td.tb-caja-monto.is-bad, .tb-table td.num.is-bad { color: color-mix(in srgb, var(--color-bad) 85%, var(--color-fg)); }
+.tb-table td.tb-fuerte { font-weight: var(--cds-font-weight-medium); }
+.tb-table td.tb-nowrap { white-space: nowrap; }
+.tb-table tr.tb-fila-total td { font-weight: var(--cds-font-weight-medium); border-top: 2px solid var(--color-border-line); }
+.tb-table.tb-compacta th, .tb-table.tb-compacta td { padding-inline: 6px; }
+.tb-table.tb-compacta th:first-child, .tb-table.tb-compacta td:first-child { padding-inline-start: 0; }
+.tb-table.tb-compacta thead th { white-space: normal; }
+.tb-caja-linea { display: block; white-space: nowrap; }
+.tb-table td.num .tb-caja-cat { white-space: normal; }
+.tb-caja-linea.is-ok { color: var(--color-ok); }
+.tb-caja-linea.is-bad { color: color-mix(in srgb, var(--color-bad) 85%, var(--color-fg)); }
 .tb-bar { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--color-bad) 28%, transparent); overflow: hidden; margin-block: var(--cds-gap-sm) var(--cds-gap-xs); }
 .tb-bar > span { display: block; height: 100%; background: var(--color-ok); border-radius: 3px; }
 
@@ -408,6 +426,7 @@ button.tb-amis-jug:disabled { opacity: .5; cursor: default; }
   <nav class="tb-tabs" role="tablist" aria-label="Secciones">
     <button type="button" class="tb-tab" role="tab" id="tab-jugadores" aria-controls="jugadores" aria-selected="true">Jugadores</button>
     <button type="button" class="tb-tab" role="tab" id="tab-pagos" aria-controls="pagos" aria-selected="false" tabindex="-1">Pagos</button>
+    <button type="button" class="tb-tab" role="tab" id="tab-caja" aria-controls="caja" aria-selected="false" tabindex="-1">Caja</button>
     <button type="button" class="tb-tab" role="tab" id="tab-ligas" aria-controls="ligas" aria-selected="false" tabindex="-1">Ligas</button>
     <button type="button" class="tb-tab" role="tab" id="tab-amistosos" aria-controls="amistosos" aria-selected="false" tabindex="-1">Amistosos</button>
     <button type="button" class="tb-tab" role="tab" id="tab-camisetas" aria-controls="camisetas" aria-selected="false" tabindex="-1">Camisetas</button>
@@ -528,6 +547,81 @@ button.tb-amis-jug:disabled { opacity: .5; cursor: default; }
     </div>
   </section>
 
+  <!-- CAJA -->
+  <section class="tb-panel" id="caja" role="tabpanel" aria-labelledby="tab-caja" hidden>
+    <div class="tb-sec" id="caja-anio">
+      <div class="tb-sec-head">
+        <div class="tb-sec-top">
+          <h2>Caja del equipo</h2>
+          <div class="tb-sec-top-acciones tb-solo-editor" data-perm="caja"><button type="button" class="tb-btn" data-caja-nuevo="gasto">+ Anotar gasto</button><button type="button" class="tb-btn" data-caja-nuevo="ingreso">+ Anotar ingreso</button></div>
+        </div>
+        <p class="tb-note">La plata del equipo año por año: con cuánto empezamos, lo que pagaron los jugadores (arbitraje, inscripciones, camisetas y amistosos), otros ingresos y los gastos anotados. Con lo que termina un año empieza el siguiente.</p>
+        <div class="tb-filtros" data-draw="caja-anios" role="group" aria-label="Año"></div>
+      </div>
+      <form class="tb-form tb-liga-form tb-solo-editor" id="form-caja" hidden novalidate data-perm="caja">
+        <h3 data-titulo-caja>Anotar gasto</h3>
+        <fieldset class="tb-checks"><legend>¿Sale o entra plata?</legend><label for="caja-tipo-gasto"><input id="caja-tipo-gasto" type="radio" name="tipo" value="gasto" checked>Gasto (sale plata)</label><label for="caja-tipo-ingreso"><input id="caja-tipo-ingreso" type="radio" name="tipo" value="ingreso">Ingreso (entra plata)</label></fieldset>
+        <div class="tb-form-grid">
+          <label class="tb-field" for="caja-monto">Monto ($)<input id="caja-monto" name="monto" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej: 40.000"></label>
+          <label class="tb-field" for="caja-fecha">Fecha<input id="caja-fecha" name="fecha" type="date"></label>
+          <label class="tb-field" for="caja-categoria">Para qué<select id="caja-categoria" name="categoria" class="dash-select"><option value="arbitraje">Arbitraje de ligas</option><option value="inscripcion">Inscripciones de ligas</option><option value="amistosos">Arbitraje de amistosos</option><option value="camisetas">Camisetas</option><option value="otros">Otros</option></select></label>
+          <label class="tb-field" for="caja-concepto">Detalle (opcional)<input id="caja-concepto" name="concepto" type="text" maxlength="80" autocomplete="off" placeholder="Ej: arbitraje de noviembre a la liga"></label>
+        </div>
+        <p class="tb-editor-sub" data-caja-ayuda="gasto">Por ejemplo: lo que se le paga a la liga, al árbitro de un amistoso, al que hace las camisetas, o balones y botiquín (en «Otros»).</p>
+        <p class="tb-editor-sub" data-caja-ayuda="ingreso" hidden>Plata que entra y no es un pago de jugador anotado en la página: una rifa, un aporte, un auspicio. Los pagos de arbitraje, inscripción, camisetas y amistosos se suman solos.</p>
+        <p class="tb-msg-error" data-msg="monto" hidden>Escribe el monto, por ejemplo 40.000.</p>
+        <p class="tb-msg-error" data-msg="fecha" hidden>Elige la fecha.</p>
+        <p class="tb-msg-error" data-msg="error" hidden>No se guardó. Revisa tu sesión de administrador e inténtalo de nuevo.</p>
+        <div class="tb-acciones"><button type="submit" class="tb-btn is-primary">Guardar</button><button type="button" class="tb-btn" data-form-caja="cancelar">Cancelar</button></div>
+        <p class="tb-mas-acciones" data-caja-borrar hidden><button type="button" class="tb-link is-bad" data-form-caja="borrar">Borrar este movimiento</button></p>
+        <p class="tb-amistoso-confirmar" data-caja-confirmar hidden>¿Borrar este movimiento? <button type="button" class="tb-link is-bad" data-form-caja="si">Sí, borrar</button> · <button type="button" class="tb-link" data-form-caja="no">No</button></p>
+      </form>
+      <div class="tb-tiles tb-caja-tiles" data-draw="caja-resumen" data-source="caja_anual"></div>
+      <form class="tb-form tb-liga-form tb-solo-editor" id="form-caja-inicio" hidden novalidate data-perm="caja">
+        <h3 data-titulo-caja-inicio>¿Con cuánta plata empezó el año?</h3>
+        <p class="tb-editor-sub" data-caja-inicio-nota></p>
+        <div class="tb-form-grid">
+          <label class="tb-field" for="caja-inicio-saldo">Plata en caja al empezar el año ($)<input id="caja-inicio-saldo" name="saldo" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej: 150.000"></label>
+        </div>
+        <p class="tb-msg-error" data-msg="saldo" hidden>Escribe el monto, por ejemplo 150.000 (o 0).</p>
+        <p class="tb-msg-error" data-msg="error" hidden>No se guardó. Revisa tu sesión de administrador e inténtalo de nuevo.</p>
+        <div class="tb-acciones"><button type="submit" class="tb-btn is-primary">Guardar</button><button type="button" class="tb-btn" data-form-caja-inicio="cancelar">Cancelar</button></div>
+        <p class="tb-mas-acciones" data-caja-inicio-auto hidden><button type="button" class="tb-link" data-form-caja-inicio="auto">Usar lo que quedó del año anterior</button></p>
+      </form>
+      <div class="tb-scroll">
+        <table class="tb-table tb-compacta">
+          <thead><tr><th scope="col">Concepto</th><th scope="col" class="num">Entró</th><th scope="col" class="num">Salió</th><th scope="col" class="num">Falta cobrar</th></tr></thead>
+          <tbody data-draw="caja-conceptos"></tbody>
+        </table>
+      </div>
+      <p class="tb-msg-error" data-msg-caja hidden>No se guardó el cambio. Revisa tu sesión de administrador e inténtalo de nuevo.</p>
+    </div>
+    <div class="tb-sec" id="caja-movimientos">
+      <div class="tb-sec-head">
+        <h2 data-draw="caja-mov-titulo">Gastos e ingresos anotados</h2>
+        <p class="tb-note">Lo que sale de la caja y lo que entra aparte de los pagos de los jugadores.<span class="tb-solo-editor" data-perm="caja"> Toca «Editar» en una fila para cambiarla o borrarla.</span></p>
+      </div>
+      <div class="tb-scroll">
+        <table class="tb-table tb-compacta">
+          <thead><tr><th scope="col">Fecha</th><th scope="col">Detalle</th><th scope="col" class="num">Monto</th><th scope="col" class="tb-solo-editor" data-perm="caja"><span class="tb-sr">Acción</span></th></tr></thead>
+          <tbody data-draw="caja-movimientos"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tb-sec" id="caja-historial">
+      <div class="tb-sec-head">
+        <h2>Historial por año</h2>
+        <p class="tb-note">Cada año empieza con lo que quedó el anterior. Toca un año para ver su detalle.</p>
+      </div>
+      <div class="tb-scroll">
+        <table class="tb-table tb-compacta">
+          <thead><tr><th scope="col">Año</th><th scope="col" class="num">Empezó con</th><th scope="col" class="num">Entró / salió</th><th scope="col" class="num">Terminó con</th></tr></thead>
+          <tbody data-draw="caja-historial"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <!-- AMISTOSOS -->
   <section class="tb-panel" id="amistosos" role="tabpanel" aria-labelledby="tab-amistosos" hidden>
     <div class="tb-sec">
@@ -594,6 +688,7 @@ button.tb-amis-jug:disabled { opacity: .5; cursor: default; }
         <div class="tb-form-grid">
           <label class="tb-field" for="liga-nombre">Nombre de la liga<input id="liga-nombre" name="nombre" type="text" maxlength="60" autocomplete="off"></label>
           <label class="tb-field" for="liga-corto">Nombre corto para las fichas (opcional)<input id="liga-corto" name="corto" type="text" maxlength="16" autocomplete="off"></label>
+          <label class="tb-field" for="liga-anio">Año en que empieza la liga<input id="liga-anio" name="anio" type="number" min="2000" max="2100" step="1" inputmode="numeric"></label>
           <fieldset class="tb-checks"><legend>Arbitraje</legend><label for="liga-arb-mes"><input id="liga-arb-mes" type="radio" name="arb_modo" value="mes" checked>Mensual</label><label for="liga-arb-partido"><input id="liga-arb-partido" type="radio" name="arb_modo" value="partido">Por partido</label></fieldset>
           <label class="tb-field" for="liga-cuota"><span data-arb-label="mes">Cuota mensual de arbitraje por jugador ($, opcional)</span><span data-arb-label="partido" hidden>Arbitraje por partido por jugador ($, opcional)</span><input id="liga-cuota" name="cuota" type="number" min="0" step="100" inputmode="numeric"></label>
           <label class="tb-field" for="liga-inicio" data-arb="mes">Primer mes de arbitraje<select id="liga-inicio" name="inicio" class="dash-select"><option>Enero</option><option>Febrero</option><option selected>Marzo</option><option>Abril</option><option>Mayo</option><option>Junio</option><option>Julio</option><option>Agosto</option><option>Septiembre</option><option>Octubre</option><option>Noviembre</option><option>Diciembre</option></select></label>
@@ -606,6 +701,7 @@ button.tb-amis-jug:disabled { opacity: .5; cursor: default; }
         </div>
         <p class="tb-msg-error" data-msg="nombre" hidden>Escribe el nombre de la liga.</p>
         <p class="tb-msg-error" data-msg="repetida" hidden>Ya hay una liga con ese nombre.</p>
+        <p class="tb-msg-error" data-msg="anio" hidden>Escribe el año en que empieza la liga, por ejemplo 2026.</p>
         <p class="tb-msg-error" data-msg="cuota" hidden>La cuota mensual de arbitraje tiene que ser 0 o más.</p>
         <p class="tb-msg-error" data-msg="insc" hidden>El monto de inscripción tiene que ser 0 o más.</p>        <p class="tb-msg-error" data-msg="quitado" hidden>Uno de los jugadores escritos está en «Jugadores quitados». Restáuralo primero desde la pestaña Jugadores.</p>
         <p class="tb-msg-error" data-msg="error" hidden>No se guardó. Para crear o editar ligas hay que tener permiso para editar la página.</p>
@@ -914,6 +1010,16 @@ window.toros = (() => {
 </script>
 
 <script>
+// Año de lo que viene de la planilla de Google (sus ligas, inscripciones y el pedido de camisetas).
+const ANIO_PLANILLA = 2026;
+const CONCEPTOS_CAJA = [
+  ['arbitraje', 'Arbitraje de ligas'],
+  ['inscripcion', 'Inscripciones de ligas'],
+  ['camisetas', 'Camisetas'],
+  ['amistosos', 'Arbitraje de amistosos'],
+  ['otros', 'Otros'],
+];
+
 dash.calc('ligas_todas', {
   inputs: ['ligas', 'ligas_extra', 'ligas_ajustes'],
   title: 'Ligas',
@@ -937,7 +1043,7 @@ dash.calc('ligas_todas', {
         meses: (a && lista(a.meses).length ? lista(a.meses) : mesesPlanilla).join(','),
         meses_planilla: mesesPlanilla.join(','),
         agregados: a ? lista(a.agregados).join(',') : '', fuera: a ? lista(a.fuera).join(',') : '',
-        ajustada: !!a, jugadores: '', base: true, id: null, orden: i,
+        ajustada: !!a, jugadores: '', base: true, id: null, orden: i, anio: Number(a && a.anio) || ANIO_PLANILLA,
       };
     });
     const nuevas = (extra || []).filter((l) => l.id && String(l.nombre || '').trim())
@@ -950,7 +1056,7 @@ dash.calc('ligas_todas', {
         inscripcion_modo: l.inscripcion_modo === 'total' ? 'total' : 'jugador', inscripcion_total: Number(l.inscripcion_total) || 0,
         arbitraje_modo: l.arbitraje_modo === 'partido' ? 'partido' : 'mes', partidos: l.arbitraje_modo === 'partido' ? String(l.partidos || '') : '',
         meses: lista(l.meses).join(','), meses_planilla: '', agregados: '', fuera: '', ajustada: false,
-        jugadores: lista(l.jugadores).join(','), base: false, id: l.id, orden: base.length + i,
+        jugadores: lista(l.jugadores).join(','), base: false, id: l.id, orden: base.length + i, anio: Number(l.anio) || Number(String(l.creada || '').slice(0, 4)) || ANIO_PLANILLA,
       });
     });
     for (const f of filas) f.cobra_inscripcion = f.inscripcion_modo === 'total' ? f.inscripcion_total > 0 : f.cuota_inscripcion > 0;
@@ -1144,6 +1250,113 @@ dash.calc('resumen', {
     const amis = { area: 'amistosos', nombre: 'Amistosos', recaudado: d3.sum(amistosos, (p) => p.recaudado), pendiente: d3.sum(amistosos, (p) => p.pendiente), pagados: d3.sum(amistosos, (p) => p.pagados), items: d3.sum(amistosos, (p) => p.jugadores.length) };
     const total = { area: 'total', nombre: 'Total', recaudado: d3.sum(filas, (f) => f.recaudado) + cam.recaudado + amis.recaudado, pendiente: d3.sum(filas, (f) => f.pendiente) + cam.pendiente + amis.pendiente, pagados: null, items: null };
     return [...filas, cam, amis, total];
+  },
+});
+
+dash.calc('caja_cobros', {
+  inputs: ['arbitraje_meses', 'inscripciones_actual', 'pedidos_actual', 'amistosos_todos', 'ligas_todas'],
+  title: 'Cobros a los jugadores por año',
+  description: 'Lo que pagaron los jugadores y lo que falta por cobrar, por año y concepto. El arbitraje de cada mes cuenta en el año de ese mes (una liga que empieza en diciembre cuenta enero en el año siguiente), la inscripción en el año en que empieza la liga, el pedido de camisetas en 2026 y cada amistoso en el año de su fecha. Un pago atrasado cuenta en el año de lo que se pagó, no en el año en que llegó la plata.',
+  fn: (meses, inscripciones, pedidos, amistosos, ligas) => {
+    const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const anioHoy = new Date().getFullYear();
+    const pagado = (e) => String(e || '').trim().toLowerCase() === 'pagado';
+    const ligaDe = new Map(ligas.map((l) => [l.key, l]));
+    const suma = new Map();
+    const sumar = (anio, concepto, cobrado, porCobrar) => {
+      const k = anio + '|' + concepto;
+      const f = suma.get(k) || { anio, concepto, cobrado: 0, por_cobrar: 0 };
+      f.cobrado += Number(cobrado) || 0;
+      f.por_cobrar += Number(porCobrar) || 0;
+      suma.set(k, f);
+    };
+    for (const m of meses) {
+      const l = ligaDe.get(m.liga);
+      if (!l) continue;
+      const primero = MESES.indexOf(String(l.meses || '').split(',')[0].trim());
+      const este = MESES.indexOf(m.mes);
+      sumar(l.anio + (primero >= 0 && este >= 0 && este < primero ? 1 : 0), 'arbitraje', m.recaudado, m.pendiente);
+    }
+    for (const r of inscripciones) {
+      const l = ligaDe.get(r.liga);
+      if (!l) continue;
+      const monto = Number(r.monto) || 0;
+      sumar(l.anio, 'inscripcion', pagado(r.estado) ? monto : 0, pagado(r.estado) ? 0 : monto);
+    }
+    for (const r of pedidos) {
+      const valor = Number(r.valor) || 0;
+      sumar(ANIO_PLANILLA, 'camisetas', pagado(r.estado) ? valor : 0, pagado(r.estado) ? 0 : valor);
+    }
+    for (const p of amistosos) sumar(Number(String(p.fecha || '').slice(0, 4)) || anioHoy, 'amistosos', p.recaudado, p.pendiente);
+    return [...suma.values()].filter((f) => f.anio >= 2000 && f.anio <= 2100);
+  },
+});
+
+dash.calc('caja_movimientos_lista', {
+  inputs: ['caja_movimientos'],
+  title: 'Gastos e ingresos anotados',
+  description: 'Cada gasto (plata que sale) u otro ingreso (plata que entra y no es un pago de jugador anotado en la página) con su fecha, detalle, para qué fue y monto. Del más nuevo al más antiguo.',
+  fn: (movs) => (movs || [])
+    .filter((m) => m.id && /^\d{4}-\d{2}-\d{2}$/.test(String(m.fecha || '')) && Number(m.monto) > 0)
+    .map((m) => ({
+      id: m.id, tipo: m.tipo === 'ingreso' ? 'ingreso' : 'gasto', fecha: m.fecha, anio: Number(m.fecha.slice(0, 4)),
+      concepto: String(m.concepto || '').trim(), categoria: CONCEPTOS_CAJA.some(([k]) => k === m.categoria) ? m.categoria : 'otros',
+      monto: Math.round(Number(m.monto)), creado: m.creado || '',
+    }))
+    .filter((m) => m.anio >= 2000 && m.anio <= 2100)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha) || String(b.creado).localeCompare(String(a.creado))),
+});
+
+dash.calc('caja_anual', {
+  inputs: ['caja_cobros', 'caja_movimientos_lista', 'caja_ajustes'],
+  title: 'Caja del equipo por año',
+  description: 'Por año: con cuánto se empezó (lo que quedó el año anterior, o lo anotado a mano), lo que entró (pagos de jugadores más otros ingresos), lo que salió (gastos anotados), con cuánto se termina, lo que falta por cobrar y con cuánto se terminaría si todos pagan.',
+  fn: (cobros, movs, ajustes) => {
+    const anioHoy = new Date().getFullYear();
+    const manual = new Map((ajustes || []).filter((a) => Number(a.anio) >= 2000 && Number(a.anio) <= 2100).map((a) => [Number(a.anio), a]));
+    const anios = [anioHoy, ...cobros.map((c) => c.anio), ...movs.map((m) => m.anio), ...manual.keys()];
+    const desde = Math.min(...anios), hasta = Math.max(...anios);
+    const filas = [];
+    let previo = null;
+    for (let anio = desde; anio <= hasta; anio += 1) {
+      const cs = cobros.filter((c) => c.anio === anio), ms = movs.filter((m) => m.anio === anio);
+      const cobrado = d3.sum(cs, (c) => c.cobrado), porCobrar = d3.sum(cs, (c) => c.por_cobrar);
+      const otros = d3.sum(ms.filter((m) => m.tipo === 'ingreso'), (m) => m.monto);
+      const gastos = d3.sum(ms.filter((m) => m.tipo === 'gasto'), (m) => m.monto);
+      const a = manual.get(anio);
+      const arrastre = previo ? previo.cierre : null;
+      const inicio = a ? Number(a.saldo) || 0 : arrastre == null ? 0 : arrastre;
+      const entro = cobrado + otros;
+      const cierre = inicio + entro - gastos;
+      previo = {
+        anio, inicio, inicio_manual: Boolean(a), arrastre, cobrado, otros_ingresos: otros, entro, gastos,
+        n_gastos: ms.filter((m) => m.tipo === 'gasto').length, n_ingresos: ms.filter((m) => m.tipo === 'ingreso').length,
+        cierre, por_cobrar: porCobrar, si_pagan: cierre + porCobrar, en_curso: anio === anioHoy, futuro: anio > anioHoy, primero: anio === desde,
+      };
+      filas.push(previo);
+    }
+    return filas;
+  },
+});
+
+dash.calc('caja_conceptos', {
+  inputs: ['caja_cobros', 'caja_movimientos_lista'],
+  title: 'Caja por concepto',
+  description: 'Por año y concepto (arbitraje de ligas, inscripciones, camisetas, arbitraje de amistosos y otros): lo que entró (pagos de jugadores más otros ingresos anotados con ese concepto), lo que salió (gastos anotados con ese concepto) y lo que falta por cobrar.',
+  fn: (cobros, movs) => {
+    const anios = [...new Set([...cobros.map((c) => c.anio), ...movs.map((m) => m.anio)])];
+    const filas = [];
+    for (const anio of anios) {
+      for (const [concepto, nombre] of CONCEPTOS_CAJA) {
+        const c = cobros.find((x) => x.anio === anio && x.concepto === concepto);
+        const ms = movs.filter((m) => m.anio === anio && m.categoria === concepto);
+        const entro = (c ? c.cobrado : 0) + d3.sum(ms.filter((m) => m.tipo === 'ingreso'), (m) => m.monto);
+        const salio = d3.sum(ms.filter((m) => m.tipo === 'gasto'), (m) => m.monto);
+        const porCobrar = c ? c.por_cobrar : 0;
+        if (entro || salio || porCobrar) filas.push({ anio, concepto, nombre, entro, salio, por_cobrar: porCobrar, queda: entro - salio });
+      }
+    }
+    return filas;
   },
 });
 
@@ -1384,7 +1597,7 @@ dash.calc('plantel_totales', {
 
   // Cada cuadro se abre justo debajo de lo que se tocó (la camiseta, la fila, la liga o el amistoso), no al final
   // ni al principio de la sección. Los botones de arriba («+ Prestar camiseta», «+ Nueva liga»…) lo abren en su lugar de siempre.
-  const CAJA_DE = { 'cam-form': 'form-camiseta', 'cam-quitar': 'confirmar-camiseta', 'cam-prestar': 'form-prestamo', 'cam-devolver': 'devolver-camiseta', 'cam-disponible': 'disponible-camiseta', pedido: 'form-pedido', 'amistoso-form': 'form-amistoso', 'liga-form': 'form-liga', 'liga-celda': 'editor-pagos' };
+  const CAJA_DE = { 'cam-form': 'form-camiseta', 'cam-quitar': 'confirmar-camiseta', 'cam-prestar': 'form-prestamo', 'cam-devolver': 'devolver-camiseta', 'cam-disponible': 'disponible-camiseta', pedido: 'form-pedido', 'amistoso-form': 'form-amistoso', 'liga-form': 'form-liga', 'liga-celda': 'editor-pagos', 'caja-form': 'form-caja', 'caja-inicio': 'form-caja-inicio' };
   const cajaPorNombre = new Map();
   const lugares = new Map(); // cuadro -> { casa (su lugar de siempre), buscar() (dónde va ahora), ancla, fila }
   const attrIgual = (n, v) => '[' + n + '="' + CSS.escape(String(v)) + '"]';
@@ -2414,6 +2627,178 @@ dash.calc('plantel_totales', {
     if (ficha) ficha.hidden = datos('amistosos_todos').length === 0;
   });
 
+  // Caja del equipo: gastos y otros ingresos anotados a mano, y con cuánta plata empezó cada año
+  const RUTA_CAJA = 'data/caja/movimientos';
+  const RUTA_CAJA_AJUSTES = 'data/caja/ajustes';
+  const formCaja = document.getElementById('form-caja');
+  const formCajaInicio = document.getElementById('form-caja-inicio');
+  const seccionCaja = document.getElementById('caja');
+  const dibujarCaja = () => { for (const n of ['caja-anios', 'caja-resumen', 'caja-conceptos', 'caja-mov-titulo', 'caja-movimientos', 'caja-historial']) dash.draw(n); };
+  const campoCaja = (n) => formCaja.querySelector('[name="' + n + '"]');
+  const tipoCaja = () => ((formCaja.querySelector('[name="tipo"]:checked') || {}).value === 'ingreso' ? 'ingreso' : 'gasto');
+  const pintarTipoCaja = () => {
+    const tipo = tipoCaja();
+    const t = formCaja.querySelector('[data-titulo-caja]');
+    if (t) t.textContent = (T.cajaEditando ? 'Editar ' : 'Anotar ') + tipo;
+    for (const p of formCaja.querySelectorAll('[data-caja-ayuda]')) p.hidden = p.dataset.cajaAyuda !== tipo;
+  };
+  const cerrarFormCaja = () => {
+    if (!formCaja) return;
+    formCaja.hidden = true;
+    formCaja.reset();
+    avisar(formCaja, null);
+    T.cajaEditando = null;
+    formCaja.querySelector('[data-caja-confirmar]').hidden = true;
+    dash.draw('caja-movimientos');
+  };
+  const abrirFormCaja = (tipo, id) => {
+    if (!formCaja) return;
+    const m = id ? datos('caja_movimientos_lista').find((x) => x.id === id) || null : null;
+    if (id && !m) return;
+    soloEste('caja-form');
+    formCaja.reset();
+    avisar(formCaja, null);
+    T.cajaEditando = m ? m.id : null;
+    const t = m ? m.tipo : tipo === 'ingreso' ? 'ingreso' : 'gasto';
+    for (const r of formCaja.querySelectorAll('[name="tipo"]')) r.checked = r.value === t;
+    campoCaja('monto').value = m ? m.monto.toLocaleString('es-CL') : '';
+    campoCaja('fecha').value = m ? m.fecha : T.hoy();
+    campoCaja('categoria').value = m ? m.categoria : t === 'gasto' ? 'arbitraje' : 'otros';
+    campoCaja('concepto').value = m ? m.concepto : '';
+    formCaja.querySelector('[data-caja-borrar]').hidden = !m;
+    formCaja.querySelector('[data-caja-confirmar]').hidden = true;
+    pintarTipoCaja();
+    formCaja.hidden = false;
+    dash.draw('caja-movimientos');
+    formCaja.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    campoCaja('monto').focus({ preventScroll: true });
+  };
+  const cerrarFormCajaInicio = () => { if (!formCajaInicio) return; formCajaInicio.hidden = true; formCajaInicio.reset(); avisar(formCajaInicio, null); T.cajaInicioAnio = null; };
+  const abrirFormCajaInicio = (anio) => {
+    const f = datos('caja_anual').find((x) => x.anio === anio);
+    if (!formCajaInicio || !f) return;
+    soloEste('caja-inicio');
+    formCajaInicio.reset();
+    avisar(formCajaInicio, null);
+    T.cajaInicioAnio = anio;
+    formCajaInicio.querySelector('[data-titulo-caja-inicio]').textContent = '¿Con cuánta plata empezó ' + anio + '?';
+    formCajaInicio.querySelector('[data-caja-inicio-nota]').textContent = f.arrastre != null
+      ? (anio - 1) + ' terminó con ' + T.clp(f.arrastre) + ' y con eso empieza ' + anio + '. Cámbialo solo si la plata que había de verdad era otra.'
+      : 'Escribe la plata que tenía el equipo al empezar ' + anio + ' (en efectivo y en la cuenta). Desde ahí se suma lo que entra y se resta lo que sale.';
+    formCajaInicio.querySelector('[name="saldo"]').value = f.inicio_manual || f.arrastre != null ? f.inicio.toLocaleString('es-CL') : '';
+    formCajaInicio.querySelector('[data-caja-inicio-auto]').hidden = !(f.inicio_manual && f.arrastre != null);
+    formCajaInicio.hidden = false;
+    formCajaInicio.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    formCajaInicio.querySelector('[name="saldo"]').focus({ preventScroll: true });
+  };
+  registrarCuadro('caja-form', () => Boolean(formCaja && !formCaja.hidden), cerrarFormCaja);
+  registrarCuadro('caja-inicio', () => Boolean(formCajaInicio && !formCajaInicio.hidden), cerrarFormCajaInicio);
+  if (formCaja) {
+    formCaja.addEventListener('change', (e) => { if (e.target && e.target.name === 'tipo') pintarTipoCaja(); });
+    formCaja.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const monto = leerPesos(campoCaja('monto').value);
+      const fecha = String(campoCaja('fecha').value || '');
+      const anio = Number(fecha.slice(0, 4));
+      if (!monto || monto <= 0) { avisar(formCaja, 'monto'); return; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || anio < 2000 || anio > 2100) { avisar(formCaja, 'fecha'); return; }
+      const previo = T.cajaEditando ? datos('caja_movimientos').find((x) => x.id === T.cajaEditando) || null : null;
+      const doc = {
+        tipo: tipoCaja(), monto: Math.round(monto), fecha, categoria: campoCaja('categoria').value || 'otros',
+        concepto: String(campoCaja('concepto').value || '').trim().replace(/\s+/g, ' '), creado: (previo && previo.creado) || new Date().toISOString(),
+      };
+      const enviar = formCaja.querySelector('[type="submit"]');
+      if (enviar) enviar.disabled = true;
+      avisar(formCaja, null);
+      try {
+        const db = await baseDatos();
+        if (T.cajaEditando) await db.doc(RUTA_CAJA + '/' + T.cajaEditando).set(doc);
+        else await db.collection(RUTA_CAJA).add(doc);
+        T.cajaAnio = anio;
+        cerrarFormCaja();
+        dibujarCaja();
+      } catch {
+        avisar(formCaja, 'error');
+      } finally {
+        if (enviar) enviar.disabled = false;
+      }
+    });
+    formCaja.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-form-caja]');
+      if (!b) return;
+      const accion = b.dataset.formCaja;
+      const confirmar = formCaja.querySelector('[data-caja-confirmar]');
+      if (accion === 'cancelar') { cerrarFormCaja(); return; }
+      if (accion === 'borrar') { confirmar.hidden = false; return; }
+      if (accion === 'no') { confirmar.hidden = true; return; }
+      if (accion !== 'si' || !T.cajaEditando) return;
+      b.disabled = true;
+      try {
+        const db = await baseDatos();
+        await db.doc(RUTA_CAJA + '/' + T.cajaEditando).delete();
+        cerrarFormCaja();
+      } catch {
+        avisar(formCaja, 'error');
+      } finally {
+        b.disabled = false;
+      }
+    });
+  }
+  if (formCajaInicio) {
+    formCajaInicio.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const anio = T.cajaInicioAnio;
+      const saldo = leerPesos(formCajaInicio.querySelector('[name="saldo"]').value);
+      if (!anio) return;
+      if (saldo == null) { avisar(formCajaInicio, 'saldo'); return; }
+      const enviar = formCajaInicio.querySelector('[type="submit"]');
+      if (enviar) enviar.disabled = true;
+      avisar(formCajaInicio, null);
+      try {
+        const db = await baseDatos();
+        await db.doc(RUTA_CAJA_AJUSTES + '/anio-' + anio).set({ anio, saldo: Math.round(saldo), registrado: new Date().toISOString() });
+        cerrarFormCajaInicio();
+      } catch {
+        avisar(formCajaInicio, 'error');
+      } finally {
+        if (enviar) enviar.disabled = false;
+      }
+    });
+    formCajaInicio.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-form-caja-inicio]');
+      if (!b) return;
+      if (b.dataset.formCajaInicio === 'cancelar') { cerrarFormCajaInicio(); return; }
+      if (b.dataset.formCajaInicio !== 'auto' || !T.cajaInicioAnio) return;
+      b.disabled = true;
+      try {
+        const db = await baseDatos();
+        await db.doc(RUTA_CAJA_AJUSTES + '/anio-' + T.cajaInicioAnio).delete();
+        cerrarFormCajaInicio();
+      } catch {
+        avisar(formCajaInicio, 'error');
+      } finally {
+        b.disabled = false;
+      }
+    });
+  }
+  if (seccionCaja) {
+    seccionCaja.addEventListener('click', (e) => {
+      const anio = e.target.closest('[data-caja-anio]');
+      if (anio) {
+        T.cajaAnio = Number(anio.dataset.cajaAnio);
+        dibujarCaja();
+        if (anio.closest('#caja-historial')) document.getElementById('caja-anio').scrollIntoView({ block: 'start', behavior: 'smooth' });
+        return;
+      }
+      const nuevo = e.target.closest('[data-caja-nuevo]');
+      if (nuevo) { abrirFormCaja(nuevo.dataset.cajaNuevo, null); return; }
+      const editar = e.target.closest('[data-caja-editar]');
+      if (editar) { abrirFormCaja(null, editar.dataset.cajaEditar); return; }
+      const inicio = e.target.closest('[data-caja-inicio]');
+      if (inicio) abrirFormCajaInicio(Number(inicio.dataset.cajaInicio));
+    });
+  }
+
   // Formulario de liga (nueva o editar)
   const formLiga = document.getElementById('form-liga');
   const abrirFormLiga = (liga) => {
@@ -2447,6 +2832,7 @@ dash.calc('plantel_totales', {
         if (meses.length) { campo('inicio').value = doc && doc.mes_inicio ? doc.mes_inicio : meses[0]; campo('fin').value = doc && doc.mes_fin ? doc.mes_fin : meses[meses.length - 1]; }
       }
     }
+    campo('anio').value = String(liga && liga.anio ? liga.anio : new Date().getFullYear());
     sincronizarModoInsc();
     formLiga.hidden = false;
     dash.draw('form-liga-jugadores');
@@ -2505,6 +2891,8 @@ dash.calc('plantel_totales', {
       if (!Number.isFinite(cuota) || cuota < 0) { avisar(formLiga, 'cuota'); return; }
       const insc = inscTxt === '' ? 0 : Number(inscTxt);
       if (!Number.isFinite(insc) || insc < 0) { avisar(formLiga, 'insc'); return; }
+      const anio = Number(campo('anio').value);
+      if (!Number.isInteger(anio) || anio < 2000 || anio > 2100) { avisar(formLiga, 'anio'); return; }
       const otros = String(campo('otros').value || '').split(',').map((s) => s.trim().replace(/\s+/g, ' ')).filter(Boolean);
       const quitados = new Set(datos('jugadores_quitados').map((q) => norm(q.jugador)));
       if (otros.some((o) => quitados.has(norm(o)))) { avisar(formLiga, 'quitado'); return; }
@@ -2515,7 +2903,7 @@ dash.calc('plantel_totales', {
       const modoArb = (formLiga.querySelector('[name="arb_modo"]:checked') || {}).value === 'partido' ? 'partido' : 'mes';
       const partidos = String(campo('partidos').value || '').split('\n').map((s) => s.trim().replace(/\s+/g, ' ')).filter(Boolean);
       const comun = {
-        nombre, corto, cuota_mensual: Math.round(cuota),
+        nombre, corto, anio, cuota_mensual: Math.round(cuota),
         cuota_inscripcion: modoInsc === 'jugador' ? Math.round(insc) : 0,
         inscripcion_modo: modoInsc, inscripcion_total: modoInsc === 'total' ? Math.round(insc) : 0,
         arbitraje_modo: modoArb, partidos: modoArb === 'partido' ? partidos.join('\n') : '',
@@ -3069,6 +3457,130 @@ dash.draw('tabla-deudores', (tbody) => {
     const tdAmt = T.el('td', 'num');
     tdAmt.append(amt);
     tr.append(T.el('td', null, d.jugador), tdAmt, T.el('td', 'tb-detalle', d.detalle));
+    return tr;
+  }));
+});
+
+// ---------- Caja del equipo ----------
+// Año que se está mirando: el elegido, o este año, o el último que haya.
+const anioCajaSel = (filas) => {
+  const anios = filas.map((f) => f.anio);
+  if (anios.includes(T.cajaAnio)) return T.cajaAnio;
+  const hoy = new Date().getFullYear();
+  return anios.includes(hoy) ? hoy : anios[anios.length - 1];
+};
+const pieTile = (...partes) => { const p = T.el('p', 'tb-tile-foot'); for (const x of partes) p.append(typeof x === 'string' ? document.createTextNode(x) : x); return p; };
+
+dash.draw('caja-anios', (cont) => {
+  const s = dash.data('caja_anual');
+  if (s.status !== 'ok') { cont.replaceChildren(); return; }
+  const sel = anioCajaSel(s.data);
+  cont.replaceChildren(...s.data.map((f) => {
+    const b = T.el('button', 'tb-filtro', String(f.anio));
+    b.type = 'button';
+    b.dataset.cajaAnio = String(f.anio);
+    b.setAttribute('aria-pressed', f.anio === sel ? 'true' : 'false');
+    return b;
+  }));
+});
+
+dash.draw('caja-resumen', (cont) => {
+  const s = dash.data('caja_anual');
+  if (s.status !== 'ok') { cont.replaceChildren(T.el('p', 'tb-note', s.status === 'loading' ? 'Calculando la caja…' : 'No se pudo calcular la caja.')); return; }
+  const anio = anioCajaSel(s.data);
+  const f = s.data.find((x) => x.anio === anio);
+  if (!f) { cont.replaceChildren(); return; }
+  const tile = (cls, label, num, sub, pie) => {
+    const a = T.el('article', 'tb-tile ' + cls);
+    a.append(T.el('h3', 'tb-tile-label', label), T.el('p', 'tb-tile-num', num), T.el('p', 'tb-tile-sub', sub));
+    if (pie) a.append(pie);
+    return a;
+  };
+  const b = (t) => T.el('b', null, t);
+  const cambiar = T.el('button', 'tb-link tb-solo-editor', f.inicio_manual || f.arrastre != null ? 'Cambiar' : 'Anotar con cuánto empezó');
+  cambiar.type = 'button';
+  cambiar.dataset.cajaInicio = String(anio);
+  cambiar.dataset.perm = 'caja';
+  const subInicio = f.inicio_manual
+    ? (f.arrastre != null && f.arrastre !== f.inicio ? 'anotado a mano (' + (anio - 1) + ' terminó con ' + T.clp(f.arrastre) + ')' : 'anotado a mano')
+    : f.arrastre != null ? 'lo que quedó de ' + (anio - 1) : 'todavía no se anota';
+  const verbo = f.futuro ? 'Quedaríamos con' : f.en_curso ? 'Tenemos ahora' : 'Terminamos con';
+  cont.replaceChildren(
+    tile('is-neutro', 'Empezamos ' + anio + ' con', T.clp(f.inicio), subInicio, pieTile(cambiar)),
+    tile('is-al-dia', 'Entró', T.clp(f.entro), 'pagos de jugadores y otros ingresos', pieTile('Jugadores ', b(T.clp(f.cobrado)), ' · otros ', b(T.clp(f.otros_ingresos)))),
+    tile('', 'Salió', T.clp(f.gastos), 'gastos anotados', pieTile(b(String(f.n_gastos)), f.n_gastos === 1 ? ' gasto' : ' gastos')),
+    tile('tb-caja-total' + (f.cierre >= 0 ? ' is-al-dia' : ''), verbo, T.clp(f.cierre), 'empezamos + entró − salió', pieTile('Falta cobrar ', b(T.clp(f.por_cobrar)), ' · si todos pagan: ', b(T.clp(f.si_pagan)))),
+  );
+});
+
+dash.draw('caja-conceptos', (tbody) => {
+  const s = dash.data('caja_conceptos'), an = dash.data('caja_anual');
+  if (s.status !== 'ok' || an.status !== 'ok') { tbody.replaceChildren(T.estadoTabla(s.status !== 'ok' ? s : an, 4, 'No se pudo calcular la caja.')); return; }
+  const anio = anioCajaSel(an.data);
+  const filas = s.data.filter((f) => f.anio === anio);
+  if (!filas.length) { tbody.replaceChildren(T.mensaje(4, 'Todavía no hay plata cobrada, por cobrar ni gastada en ' + anio + '.')); return; }
+  const fila = (nombre, entro, salio, pend, cls) => {
+    const tr = T.el('tr', cls);
+    tr.append(T.el('td', null, nombre), T.el('td', 'num', entro ? T.clp(entro) : '—'), T.el('td', 'num', salio ? T.clp(salio) : '—'), T.el('td', 'num', pend ? T.clp(pend) : '—'));
+    return tr;
+  };
+  tbody.replaceChildren(
+    ...filas.map((f) => fila(f.nombre, f.entro, f.salio, f.por_cobrar)),
+    fila('Total ' + anio, d3.sum(filas, (f) => f.entro), d3.sum(filas, (f) => f.salio), d3.sum(filas, (f) => f.por_cobrar), 'tb-fila-total'),
+  );
+});
+
+dash.draw('caja-mov-titulo', (el) => {
+  const an = dash.data('caja_anual');
+  el.textContent = 'Gastos e ingresos anotados' + (an.status === 'ok' && an.data.length ? ' en ' + anioCajaSel(an.data) : '');
+});
+
+dash.draw('caja-movimientos', (tbody) => {
+  const s = dash.data('caja_movimientos_lista'), an = dash.data('caja_anual');
+  if (s.status !== 'ok' || an.status !== 'ok') { tbody.replaceChildren(T.estadoTabla(s.status !== 'ok' ? s : an, 4, 'No se pudieron cargar los movimientos.')); return; }
+  const anio = anioCajaSel(an.data);
+  const filas = s.data.filter((m) => m.anio === anio);
+  if (!filas.length) { tbody.replaceChildren(T.mensaje(4, 'No hay gastos ni ingresos anotados en ' + anio + '.')); return; }
+  const nombreDe = new Map(CONCEPTOS_CAJA);
+  tbody.replaceChildren(...filas.map((m) => {
+    const tr = T.el('tr');
+    tr.dataset.key = T.enc(m.id);
+    if (T.cajaEditando === m.id) tr.classList.add('is-sel');
+    const det = T.el('td');
+    det.append(T.el('span', null, m.concepto || nombreDe.get(m.categoria)), T.el('span', 'tb-caja-cat', (m.tipo === 'ingreso' ? 'Ingreso · ' : 'Gasto · ') + nombreDe.get(m.categoria)));
+    const monto = T.el('td', 'num tb-caja-monto ' + (m.tipo === 'ingreso' ? 'is-ok' : 'is-bad'), (m.tipo === 'ingreso' ? '+' : '−') + T.clp(m.monto));
+    const acc = T.el('td', 'num tb-solo-editor');
+    acc.dataset.perm = 'caja';
+    const b = T.el('button', 'tb-btn', 'Editar');
+    b.type = 'button';
+    b.dataset.cajaEditar = m.id;
+    b.setAttribute('aria-label', 'Editar ' + (m.tipo === 'ingreso' ? 'el ingreso' : 'el gasto') + ' de ' + T.clp(m.monto) + ' del ' + T.fechaCorta(m.fecha));
+    acc.append(b);
+    const dia = /^\d{4}-(\d{2})-(\d{2})$/.exec(m.fecha);
+    tr.append(T.el('td', 'tb-nowrap', dia ? Number(dia[2]) + ' ' + T.MESES[Number(dia[1]) - 1].slice(0, 3).toLowerCase() : m.fecha), det, monto, acc);
+    return tr;
+  }));
+});
+
+dash.draw('caja-historial', (tbody) => {
+  const s = dash.data('caja_anual');
+  if (s.status !== 'ok') { tbody.replaceChildren(T.estadoTabla(s, 4, 'No se pudo calcular la caja.')); return; }
+  const sel = anioCajaSel(s.data);
+  tbody.replaceChildren(...s.data.slice().reverse().map((f) => {
+    const tr = T.el('tr', f.anio === sel ? 'is-sel' : null);
+    const tdA = T.el('td');
+    const b = T.el('button', 'tb-link', String(f.anio));
+    b.type = 'button';
+    b.dataset.cajaAnio = String(f.anio);
+    tdA.append(b);
+    if (f.en_curso) tdA.append(T.el('span', 'tb-caja-cat', 'en curso'));
+    else if (f.futuro) tdA.append(T.el('span', 'tb-caja-cat', 'próximo'));
+    const mov = T.el('td', 'num');
+    mov.append(T.el('span', 'tb-caja-linea is-ok', '+' + T.clp(f.entro)), T.el('span', 'tb-caja-linea is-bad', '−' + T.clp(f.gastos)));
+    const fin = T.el('td', 'num ' + (f.cierre < 0 ? 'is-bad' : 'tb-fuerte'));
+    fin.append(T.el('span', 'tb-caja-linea', T.clp(f.cierre)));
+    if (f.por_cobrar) fin.append(T.el('span', 'tb-caja-cat', 'falta cobrar ' + T.clp(f.por_cobrar)));
+    tr.append(tdA, T.el('td', 'num', T.clp(f.inicio)), mov, fin);
     return tr;
   }));
 });

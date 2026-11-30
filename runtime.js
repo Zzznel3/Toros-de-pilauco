@@ -31,6 +31,8 @@
     pedidos_cambios: 'camisetas_pedidos_cambios',
     amistosos: 'amistosos',
     amistosos_pagos: 'amistosos_pagos',
+    caja_movimientos: 'caja_movimientos',
+    caja_ajustes: 'caja_ajustes',
   };
   const RUTAS = {
     'data/plantel/extra': 'plantel_extra',
@@ -46,9 +48,11 @@
     'data/camisetas/pedido-cambios': 'camisetas_pedidos_cambios',
     'data/amistosos/partidos': 'amistosos',
     'data/amistosos/pagos': 'amistosos_pagos',
+    'data/caja/movimientos': 'caja_movimientos',
+    'data/caja/ajustes': 'caja_ajustes',
   };
-  const PERMISOS = ['pagos', 'ligas', 'amistosos', 'jugadores', 'camisetas'];
-  const NOMBRE_PERMISO = { pagos: 'Pagos', ligas: 'Ligas', amistosos: 'Amistosos', jugadores: 'Jugadores', camisetas: 'Camisetas' };
+  const PERMISOS = ['pagos', 'caja', 'ligas', 'amistosos', 'jugadores', 'camisetas'];
+  const NOMBRE_PERMISO = { pagos: 'Pagos', caja: 'Caja', ligas: 'Ligas', amistosos: 'Amistosos', jugadores: 'Jugadores', camisetas: 'Camisetas' };
   const SESION_LS = 'toros-sesion';
   const CADA_MS = 30000;
 
@@ -254,6 +258,14 @@
         return 'Prestó la ' + camiseta(d) + ' a ' + (d.a || 'alguien');
       case 'camisetas_no_disponibles':
         return (borra ? 'Marcó como disponible la ' : 'Marcó como no disponible la ') + camiseta(d);
+      case 'caja_movimientos': {
+        const que = (d.tipo === 'ingreso' ? 'ingreso' : 'gasto') + ' de ' + plata(d.monto) + (d.concepto ? ' (' + d.concepto + ')' : '') + (d.fecha ? ', ' + String(d.fecha).split('-').reverse().join('/') : '');
+        if (borra) return 'Caja: borró el ' + que;
+        return 'Caja: ' + (c.op === 'add' ? 'anotó un ' : 'editó el ') + que;
+      }
+      case 'caja_ajustes':
+        if (borra) return 'Caja: ' + d.anio + ' vuelve a empezar con lo que quedó del año anterior';
+        return 'Caja: ' + d.anio + ' empezó con ' + plata(d.saldo);
       default:
         return '';
     }

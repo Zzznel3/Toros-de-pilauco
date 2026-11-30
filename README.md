@@ -9,6 +9,7 @@ Cualquiera con el enlace puede **ver** la página. Para **editar** hay que tocar
 - **Administrador principal:** usuario `admin` (se cambia con la variable `ADMIN_USUARIO`) y la contraseña de la variable `CLAVE_EDITOR` de Vercel. Puede editar todo y tiene la pestaña **Administradores**.
 - **Otros administradores:** el principal los crea en la pestaña Administradores con nombre, usuario, contraseña y las secciones que pueden editar:
   - **Pagos:** marcar arbitraje e inscripciones ("Editar pagos").
+  - **Caja:** anotar gastos y otros ingresos, y con cuánta plata empezó cada año (pestaña Caja).
   - **Ligas:** crear, editar y eliminar ligas.
   - **Amistosos:** crear, editar y borrar **partidos amistosos** (pestaña Amistosos) y marcar quién pagó el arbitraje de cada uno. Con **Pagos** también se puede marcar quién pagó.
   - **Jugadores:** agregar, quitar y restaurar jugadores.
@@ -17,6 +18,17 @@ Cualquiera con el enlace puede **ver** la página. Para **editar** hay que tocar
 - Al tocar una camiseta, una fila del pedido, una casilla de pagos, una liga o un amistoso, el cuadro para editarlo se abre justo debajo de eso (los botones «+» de arriba lo abren al principio de la sección).
 - Si el principal cambia la contraseña de alguien o borra su perfil, esa persona pierde el acceso de inmediato.
 - **Historial:** cada cambio queda registrado con fecha, hora y quién lo hizo (pestaña **Historial**, solo para administradores). Se guardan los últimos 300.
+
+## Caja del equipo
+
+La pestaña **Caja** muestra la plata del equipo año por año (la ve cualquiera; la edita quien tenga el permiso Caja):
+
+- **Empezamos con:** el primer año se anota a mano; los siguientes empiezan con lo que quedó del anterior (se puede corregir si la plata real era otra).
+- **Entró:** lo que pagaron los jugadores según la página (arbitraje, inscripciones, camisetas y amistosos) más los otros ingresos anotados (rifas, aportes, auspicios).
+- **Salió:** los gastos anotados a mano (pago a la liga, árbitro de amistosos, camisetas, balones…).
+- **Tenemos ahora / Terminamos con:** empezamos + entró − salió. También muestra lo que falta cobrar y con cuánto quedaríamos si todos pagan.
+- **Qué año es cada cosa:** el arbitraje de cada mes cuenta en el año de ese mes (cada liga tiene su «Año en que empieza»; una liga de diciembre a enero cuenta enero en el año siguiente), la inscripción en el año de la liga, el pedido de camisetas en 2026 y cada amistoso en el año de su fecha. Un pago atrasado cuenta en el año de lo que se pagó.
+- Colecciones: `caja_movimientos` (gastos e ingresos) y `caja_ajustes` (con cuánto empezó un año).
 
 ## En el celular (como app)
 

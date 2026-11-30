@@ -6,7 +6,7 @@ const {
 } = require('./_redis.js');
 
 const USUARIO_VALIDO = /^[a-z0-9._-]{3,30}$/;
-const NOMBRES_PERMISO = { pagos: 'pagos', ligas: 'ligas', amistosos: 'amistosos', jugadores: 'jugadores', camisetas: 'camisetas' };
+const NOMBRES_PERMISO = { pagos: 'pagos', caja: 'caja', ligas: 'ligas', amistosos: 'amistosos', jugadores: 'jugadores', camisetas: 'camisetas' };
 const listaPermisos = (p) => (p.length ? p.map((x) => NOMBRES_PERMISO[x]).join(', ') : 'ninguna sección');
 
 module.exports = async (req, res) => {
