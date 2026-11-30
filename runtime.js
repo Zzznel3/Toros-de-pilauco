@@ -47,8 +47,8 @@
     'data/amistosos/partidos': 'amistosos',
     'data/amistosos/pagos': 'amistosos_pagos',
   };
-  const PERMISOS = ['pagos', 'ligas', 'jugadores', 'camisetas'];
-  const NOMBRE_PERMISO = { pagos: 'Pagos', ligas: 'Ligas', jugadores: 'Jugadores', camisetas: 'Camisetas' };
+  const PERMISOS = ['pagos', 'ligas', 'amistosos', 'jugadores', 'camisetas'];
+  const NOMBRE_PERMISO = { pagos: 'Pagos', ligas: 'Ligas', amistosos: 'Amistosos', jugadores: 'Jugadores', camisetas: 'Camisetas' };
   const SESION_LS = 'toros-sesion';
   const CADA_MS = 30000;
 

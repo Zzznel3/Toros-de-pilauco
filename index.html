@@ -529,12 +529,12 @@ button.tb-amis-jug:disabled { opacity: .5; cursor: default; }
       <div class="tb-sec-head">
         <div class="tb-sec-top">
           <h2>Partidos amistosos</h2>
-          <div class="tb-sec-top-acciones tb-solo-editor"><button type="button" class="tb-btn" data-amistoso-nuevo data-perm="ligas">+ Nuevo amistoso</button></div>
+          <div class="tb-sec-top-acciones tb-solo-editor"><button type="button" class="tb-btn" data-amistoso-nuevo data-perm="amistosos">+ Nuevo amistoso</button></div>
         </div>
         <p class="tb-note">Cada amistoso con el rival, el lugar, quiénes juegan y lo que paga cada uno de arbitraje. Lo que se debe de un amistoso se suma a la deuda de cada jugador.<span class="tb-solo-editor" data-perm-pagos> Toca a un jugador para marcar que pagó (o que debe).</span></p>
         <ul class="tb-legend" aria-label="Leyenda"><li><span class="tb-chip is-ok">Pagó</span> pagó su parte</li><li><span class="tb-chip is-bad">Debe</span> todavía no paga</li></ul>
       </div>
-      <form class="tb-form tb-liga-form tb-solo-editor" id="form-amistoso" hidden novalidate data-perm="ligas">
+      <form class="tb-form tb-liga-form tb-solo-editor" id="form-amistoso" hidden novalidate data-perm="amistosos">
         <h3 data-titulo-amistoso>Nuevo amistoso</h3>
         <div class="tb-form-grid">
           <label class="tb-field" for="amistoso-rival">Equipo contra el que se juega<input id="amistoso-rival" name="rival" type="text" maxlength="50" autocomplete="off"></label>
@@ -2269,7 +2269,7 @@ dash.calc('plantel_totales', {
           await db.doc(RUTA_AMISTOSOS + '/' + si.dataset.amistosoSi).delete();
           T.amistosoBorrar = null;
         } else {
-          if (!document.querySelector('.tb.puede-pagos, .tb.puede-ligas')) return;
+          if (!document.querySelector('.tb.puede-pagos, .tb.puede-amistosos')) return;
           const partido = chip.closest('[data-amistoso]').dataset.amistoso;
           const p = datos('amistosos_todos').find((x) => x.id === partido);
           const j = p && p.jugadores.find((x) => x.jugador === chip.dataset.amisJug);
@@ -2690,7 +2690,7 @@ dash.draw('amistosos', (cont) => {
   const s = dash.data('amistosos_todos');
   if (s.status !== 'ok') { cont.replaceChildren(T.el('p', 'tb-note', s.status === 'loading' ? 'Cargando amistosos…' : 'No se pudieron cargar los amistosos.')); return; }
   if (!s.data.length) { cont.replaceChildren(T.el('p', 'tb-note tb-vacio', 'Todavía no hay partidos amistosos.')); return; }
-  const puedeMarcar = Boolean(document.querySelector('.tb.puede-pagos, .tb.puede-ligas'));
+  const puedeMarcar = Boolean(document.querySelector('.tb.puede-pagos, .tb.puede-amistosos'));
   const abierto = T.amistosoBorrar;
   cont.replaceChildren(...s.data.map((p) => {
     const card = T.el('article', 'tb-amistoso');
@@ -2723,7 +2723,7 @@ dash.draw('amistosos', (cont) => {
     }
     const pie = T.el('p', 'tb-amistoso-pie', p.pagados + ' de ' + n + ' pagaron · recaudado ' + T.clp(p.recaudado) + ' de ' + T.clp(p.total));
     const acciones = T.el('div', 'tb-amistoso-acciones tb-solo-editor');
-    acciones.dataset.perm = 'ligas';
+    acciones.dataset.perm = 'amistosos';
     const editar = T.el('button', 'tb-link', 'Editar amistoso');
     editar.type = 'button';
     editar.dataset.amistosoEditar = p.id;
@@ -2732,7 +2732,7 @@ dash.draw('amistosos', (cont) => {
     borrar.dataset.amistosoBorrar = p.id;
     acciones.append(editar, borrar);
     const confirmar = T.el('p', 'tb-amistoso-confirmar tb-solo-editor');
-    confirmar.dataset.perm = 'ligas';
+    confirmar.dataset.perm = 'amistosos';
     confirmar.dataset.slot = 'confirmar';
     confirmar.hidden = abierto !== p.id;
     const si = T.el('button', 'tb-link is-bad', 'Sí, borrar');
