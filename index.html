@@ -235,6 +235,11 @@
 .tb-editor-opciones { display: flex; flex-wrap: wrap; gap: 6px; }
 .tb-editor-campos { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-md); }
 .tb-editor-campos .tb-field { flex: 1 1 170px; }
+/* Cuadro abierto justo debajo de lo que se tocó: a todo el ancho de la grilla y sin flotar abajo de la pantalla */
+.tb-aqui { grid-column: 1 / -1; }
+.tb-editor.tb-aqui { position: relative; bottom: auto !important; }
+.tb-fila-cuadro > td { padding: 6px 0 12px !important; text-align: left !important; white-space: normal !important; font-variant-numeric: normal; background: transparent !important; border-bottom: 1px solid var(--color-border-line); }
+.tb-fila-cuadro > td > .tb-aqui { position: sticky; left: 0; box-sizing: border-box; width: var(--tb-ancho-cuadro, 100%); max-width: var(--tb-ancho-cuadro, 100%); }
 
 /* Camisetas */
 .tb-num-cell { font-family: var(--font-anthropic-serif); font-size: 1.25rem; line-height: 1; }
@@ -591,11 +596,11 @@ button.tb-amis-jug:disabled { opacity: .5; cursor: default; }
           <label class="tb-field" for="liga-corto">Nombre corto para las fichas (opcional)<input id="liga-corto" name="corto" type="text" maxlength="16" autocomplete="off"></label>
           <fieldset class="tb-checks"><legend>Arbitraje</legend><label for="liga-arb-mes"><input id="liga-arb-mes" type="radio" name="arb_modo" value="mes" checked>Mensual</label><label for="liga-arb-partido"><input id="liga-arb-partido" type="radio" name="arb_modo" value="partido">Por partido</label></fieldset>
           <label class="tb-field" for="liga-cuota"><span data-arb-label="mes">Cuota mensual de arbitraje por jugador ($, opcional)</span><span data-arb-label="partido" hidden>Arbitraje por partido por jugador ($, opcional)</span><input id="liga-cuota" name="cuota" type="number" min="0" step="100" inputmode="numeric"></label>
-          <fieldset class="tb-checks"><legend>Inscripción</legend><label for="liga-insc-jugador"><input id="liga-insc-jugador" type="radio" name="insc_modo" value="jugador" checked>Por jugador</label><label for="liga-insc-total"><input id="liga-insc-total" type="radio" name="insc_modo" value="total">Total de la liga (se divide entre los jugadores)</label></fieldset>
-          <label class="tb-field" for="liga-insc"><span data-insc-label="jugador">Cuota de inscripción por jugador ($, opcional)</span><span data-insc-label="total" hidden>Total de la inscripción de la liga ($, opcional)</span><input id="liga-insc" name="insc" type="number" min="0" step="100" inputmode="numeric"></label>
           <label class="tb-field" for="liga-inicio" data-arb="mes">Primer mes de arbitraje<select id="liga-inicio" name="inicio" class="dash-select"><option>Enero</option><option>Febrero</option><option selected>Marzo</option><option>Abril</option><option>Mayo</option><option>Junio</option><option>Julio</option><option>Agosto</option><option>Septiembre</option><option>Octubre</option><option>Noviembre</option><option>Diciembre</option></select></label>
           <label class="tb-field" for="liga-fin" data-arb="mes">Último mes de arbitraje<select id="liga-fin" name="fin" class="dash-select"><option>Enero</option><option>Febrero</option><option>Marzo</option><option>Abril</option><option>Mayo</option><option>Junio</option><option>Julio</option><option>Agosto</option><option>Septiembre</option><option>Octubre</option><option>Noviembre</option><option selected>Diciembre</option></select></label>
           <label class="tb-field tb-ancho" for="liga-partidos" data-arb="partido" hidden>Partidos (opcional), uno por línea, por ejemplo «12/03 vs Colo Colo». Puedes agregarlos después; pon los nuevos al final para no mover los pagos ya anotados.<textarea id="liga-partidos" name="partidos" rows="5" maxlength="3000"></textarea></label>
+          <fieldset class="tb-checks"><legend>Inscripción</legend><label for="liga-insc-jugador"><input id="liga-insc-jugador" type="radio" name="insc_modo" value="jugador" checked>Por jugador</label><label for="liga-insc-total"><input id="liga-insc-total" type="radio" name="insc_modo" value="total">Total de la liga (se divide entre los jugadores)</label></fieldset>
+          <label class="tb-field" for="liga-insc"><span data-insc-label="jugador">Cuota de inscripción por jugador ($, opcional)</span><span data-insc-label="total" hidden>Total de la inscripción de la liga ($, opcional)</span><input id="liga-insc" name="insc" type="number" min="0" step="100" inputmode="numeric"></label>
           <div class="tb-field tb-ancho"><span>Jugadores que participan</span><div class="tb-check-lista" data-draw="form-liga-jugadores" data-source="plantel"></div></div>
           <label class="tb-field tb-ancho" for="liga-otros">Otros jugadores que no están en la lista (separados por coma)<input id="liga-otros" name="otros" type="text" maxlength="400" autocomplete="off"></label>
         </div>
@@ -1376,11 +1381,133 @@ dash.calc('plantel_totales', {
   // Un solo cuadro de edición abierto a la vez: al abrir uno (prestar, quitar, editar liga…) se cierran los demás.
   const cuadros = new Map(); // nombre -> { abierto(), cerrar() }
   const registrarCuadro = (nombre, abierto, cerrar) => cuadros.set(nombre, { abierto, cerrar });
+
+  // Cada cuadro se abre justo debajo de lo que se tocó (la camiseta, la fila, la liga o el amistoso), no al final
+  // ni al principio de la sección. Los botones de arriba («+ Prestar camiseta», «+ Nueva liga»…) lo abren en su lugar de siempre.
+  const CAJA_DE = { 'cam-form': 'form-camiseta', 'cam-quitar': 'confirmar-camiseta', 'cam-prestar': 'form-prestamo', 'cam-devolver': 'devolver-camiseta', 'cam-disponible': 'disponible-camiseta', pedido: 'form-pedido', 'amistoso-form': 'form-amistoso', 'liga-form': 'form-liga', 'liga-celda': 'editor-pagos' };
+  const cajaPorNombre = new Map();
+  const lugares = new Map(); // cuadro -> { casa (su lugar de siempre), buscar() (dónde va ahora), ancla, fila }
+  const attrIgual = (n, v) => '[' + n + '="' + CSS.escape(String(v)) + '"]';
+  let toque = null;
+  const anotarToque = (e) => { toque = { el: e.target, cuando: Date.now() }; };
+  document.addEventListener('click', anotarToque, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') anotarToque(e); }, true);
+  const tocado = () => (toque && Date.now() - toque.cuando < 1500 ? toque.el : null);
+  const anclaCelda = (s) => {
+    const q = '[data-celda]' + attrIgual('data-tipo', s.tipo) + attrIgual('data-liga', s.liga) + attrIgual('data-jugador', s.jugador) + (s.mes ? attrIgual('data-mes', s.mes) : '');
+    return () => { const c = document.querySelector(q); return c ? c.closest('tr') : null; };
+  };
+  // Devuelve cómo encontrar (también después de redibujar) el elemento debajo del cual va el cuadro, o null.
+  function anclaDe(t) {
+    if (!t || !t.closest) return null;
+    for (const [el, l] of lugares) if (l.buscar && !el.hidden && el.contains(t)) return l.buscar; // desde otro cuadro: mismo lugar
+    const celda = t.closest('[data-celda]');
+    if (celda) return anclaCelda(celda.dataset);
+    const tr = t.closest('tr[data-key]');
+    if (tr && tr.parentElement && tr.parentElement.dataset.draw) {
+      const q = attrIgual('data-draw', tr.parentElement.dataset.draw) + ' > tr' + attrIgual('data-key', tr.dataset.key);
+      return () => document.querySelector(q);
+    }
+    const tarjeta = t.closest('.tb-equipo-card[id], .tb-num-group[id]');
+    if (tarjeta) { const id = tarjeta.id; return () => document.getElementById(id); }
+    const amis = t.closest('.tb-amistoso[data-amistoso]');
+    if (amis) { const q = '.tb-amistoso' + attrIgual('data-amistoso', amis.dataset.amistoso); return () => document.querySelector(q); }
+    const liga = t.closest('.tb-liga[data-liga]');
+    if (liga) { const q = '.tb-liga' + attrIgual('data-liga', liga.dataset.liga); return () => document.querySelector(q); }
+    return null;
+  }
+  // En una grilla con varias columnas, el cuadro va después de la última tarjeta de esa fila y ocupa todo el ancho.
+  function ultimoDeLaFila(ancla) {
+    let ultimo = ancla;
+    const arriba = ancla.offsetTop;
+    for (let s = ancla.nextElementSibling; s; s = s.nextElementSibling) {
+      if (lugares.has(s) || !s.getClientRects().length) continue;
+      if (s.offsetTop !== arriba) break;
+      ultimo = s;
+    }
+    return ultimo;
+  }
+  function colocarCuadro(el, ancla) {
+    const l = lugares.get(el);
+    if (!l) return;
+    if (!ancla) {
+      l.buscar = null;
+      l.ancla = null;
+      el.classList.remove('tb-aqui');
+      el.style.removeProperty('--tb-ancho-cuadro');
+      if (el.previousSibling !== l.casa) l.casa.after(el);
+      if (l.fila) { l.fila.remove(); l.fila = null; }
+      return;
+    }
+    l.ancla = ancla;
+    el.classList.add('tb-aqui');
+    if (ancla.tagName === 'TR') {
+      // En una tabla: una fila nueva justo debajo, con el cuadro adentro.
+      const yaEsta = l.fila && l.fila.previousElementSibling === ancla && l.fila.contains(el);
+      if (!yaEsta) {
+        const fila = document.createElement('tr');
+        fila.className = 'tb-fila-cuadro';
+        const td = document.createElement('td');
+        td.colSpan = [...ancla.cells].reduce((s, c) => s + (c.colSpan || 1), 0) || 1;
+        fila.append(td);
+        ancla.after(fila);
+        td.append(el);
+        if (l.fila) l.fila.remove();
+        l.fila = fila;
+      }
+      // Si la tabla es más ancha que la pantalla, el cuadro ocupa solo lo que se ve y no se corre con la tabla.
+      const scroll = ancla.closest('.tb-scroll');
+      if (scroll) el.style.setProperty('--tb-ancho-cuadro', scroll.clientWidth + 'px');
+      return;
+    }
+    const despues = ultimoDeLaFila(ancla);
+    if (despues.nextElementSibling !== el) despues.after(el);
+    el.style.removeProperty('--tb-ancho-cuadro');
+    if (l.fila) { l.fila.remove(); l.fila = null; }
+  }
+  function ubicarCuadro(el, buscar) {
+    const l = lugares.get(el);
+    if (!l) return;
+    const ancla = buscar ? buscar() : null;
+    colocarCuadro(el, ancla);
+    if (!ancla) return;
+    l.buscar = buscar;
+    setTimeout(() => { if (!el.hidden && el.isConnected) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 0);
+  }
+  // Al redibujar una lista, el cuadro abierto vuelve a quedar debajo de lo que se tocó; uno cerrado vuelve a su lugar.
+  function recolocarCuadros() {
+    for (const [el, l] of lugares) {
+      if (el.hidden) { if (l.buscar || el.previousSibling !== l.casa) colocarCuadro(el, null); continue; }
+      if (!l.buscar) { if (!el.isConnected) colocarCuadro(el, null); continue; }
+      if (el.isConnected && l.ancla && l.ancla.isConnected) continue;
+      colocarCuadro(el, l.buscar());
+    }
+  }
+  for (const [nombre, id] of Object.entries(CAJA_DE)) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    const casa = document.createComment(' lugar de #' + id + ' ');
+    el.before(casa);
+    cajaPorNombre.set(nombre, el);
+    lugares.set(el, { casa, buscar: null, ancla: null, fila: null });
+    new MutationObserver(() => { if (el.hidden) colocarCuadro(el, null); }).observe(el, { attributes: true, attributeFilter: ['hidden'] });
+  }
+  document.addEventListener('tb-dibujo', recolocarCuadros);
+  window.addEventListener('resize', () => {
+    for (const [el, l] of lugares) {
+      const scroll = l.fila && !el.hidden ? l.fila.closest('.tb-scroll') : null;
+      if (scroll) el.style.setProperty('--tb-ancho-cuadro', scroll.clientWidth + 'px');
+    }
+  });
+
   const soloEste = (nombre) => {
+    const caja = cajaPorNombre.get(nombre);
+    const buscar = caja ? anclaDe(tocado()) : null;
     for (const [n, c] of cuadros) {
       if (n === nombre) continue;
       try { if (c.abierto()) c.cerrar(); } catch (e) { console.error('cerrar ' + n, e); }
     }
+    if (caja) ubicarCuadro(caja, buscar);
     setTimeout(sincronizarAtras, 0);
   };
 
@@ -2467,6 +2594,7 @@ dash.calc('plantel_totales', {
     editor.hidden = false;
     elegirEstado(estado);
     redibujar();
+    ubicarCuadro(editor, anclaCelda(sel));
     const pulsado = editor.querySelector('[data-estado][aria-pressed="true"]');
     if (pulsado) pulsado.focus({ preventScroll: true });
   };

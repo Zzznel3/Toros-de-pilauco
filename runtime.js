@@ -102,6 +102,7 @@
     for (const nodo of document.querySelectorAll('[data-draw="' + nombre + '"]')) {
       try { fn(nodo); } catch (e) { console.error('Dibujo ' + nombre, e); }
     }
+    try { document.dispatchEvent(new CustomEvent('tb-dibujo', { detail: nombre })); } catch (e) { /* sin eventos */ }
   }
 
   function redibujar() {

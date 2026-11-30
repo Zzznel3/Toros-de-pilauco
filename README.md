@@ -14,6 +14,7 @@ Cualquiera con el enlace puede **ver** la página. Para **editar** hay que tocar
   - **Jugadores:** agregar, quitar y restaurar jugadores.
   - **Camisetas:** agregar, editar (lápiz) y quitar camisetas, préstamos y devoluciones, marcar qué camisetas del equipo están disponibles (botón **Marcar disponibles**) y editar las filas del **Pedido de camisetas**.
 - Cada uno ve solo los botones de lo que puede editar, y el servidor rechaza lo demás.
+- Al tocar una camiseta, una fila del pedido, una casilla de pagos, una liga o un amistoso, el cuadro para editarlo se abre justo debajo de eso (los botones «+» de arriba lo abren al principio de la sección).
 - Si el principal cambia la contraseña de alguien o borra su perfil, esa persona pierde el acceso de inmediato.
 - **Historial:** cada cambio queda registrado con fecha, hora y quién lo hizo (pestaña **Historial**, solo para administradores). Se guardan los últimos 300.
 
